@@ -4,7 +4,7 @@ import argparse
 from argparse import RawTextHelpFormatter
 import pathlib
 
-from Parsers import DSInternals
+from Parsers import DSInternals, mimikatz
 
 def main():
     
@@ -18,28 +18,45 @@ def main():
         description = description
     )
 
-    parser.add_argument("-if", "--input-file", type=argparse.FileType(mode="r", encoding="utf-16-le"), required=True, help="Input file to parse")
+    # parser.add_argument("-if", "--input-file", type=argparse.FileType(mode="r", encoding="utf-16-le"), required=True, help="Input file to parse")
+    parser.add_argument("-if", "--input-file", type=str, required=True, help="Input file to parse")
     parser.add_argument("-of", "--output-file", type=str, required=True, help="Output file")
-    parser.add_argument("-ih", "--include-history", action="store_true", default=True, help="Include history of LM and NTLM (Default: True)")
+    parser.add_argument("-nh", "--no-history", type=bool, nargs='?', const=True, default=False, help="Don't include NT/LM history (Default: False)")
 
     # Choose one from list of options
-    parser.add_argument("-p", "--parser", type=str, choices=["DSinternals", "MIMIKATZ", "impacket"], required=True, help="The original DCSync format")
-    
+    parser.add_argument("-p", "--parser", type=str, choices=["d", "m", "i"], required=True, help="Input file format (d - DSInternals, m - mimikatz, i - impacket)")
+
     
     #TODO: Add support for removing objects where the NTLM and LM hashes are blank (Also in history)
-    # parser.add_argument("-rb", "--remove-blanks", type=str, required=True, help="Do not add objects where the NTLM and LM hashes are blank (Also in history)")
+    #parser.add_argument("-rb", "--remove-blanks", type=bool, nargs='?', const=True, default=False, help="Don't include objects where both  NTLM and LM hashes are blank (Default: False)")
+
 
     #TODO: Add support for removing machine accounts (Maybe test for Pre-2k and add only those)
-    # parser.add_argument("-rm", "--remove-machine", type=str, required=True, help="Do not add machine accounts (Don't waste your time)")
-
+    # Need re-thinking as gMSA are also accounts that ends with $
+    #parser.add_argument("-nm", "--no-machine", type=bool, nargs='?', const=True, default=False, help="Don't include machine accounts (Default: False)")
 
     args = parser.parse_args()
+    
+    # Negate the condition so it will be easier to work with
+    include_history = not args.no_history
 
-    raw_string_data = args.input_file.read()
-    args.input_file.close()
 
-    results = DSInternals.Parse(input_file_raw_string=raw_string_data, include_history=args.include_history)
 
+    # raw_string_data = args.input_file.read()
+    # args.input_file.close()
+
+    if args.parser == "d":
+        raw_string_data = open(args.input_file, "r", encoding="utf-16-le").read()
+        results = DSInternals.Parse(input_file_raw_string=raw_string_data, include_history=include_history)
+    elif args.parser == "m":
+        raw_string_data = open(args.input_file, "r", encoding="utf-8").read()
+        results = mimikatz.Parse(input_file_raw_string=raw_string_data, include_history=include_history)
+    elif args.parser == "i":
+        exit("Not implemented yet")
+
+
+    # Finally, write the results to a file.
+    # Check if the file exists, if it does - ask the user if he wants to overwrite its content.
     if(pathlib.Path(args.output_file).is_file()):
         while True:
             answer = input("[!] File already exists. overwrite? [Y/N]").upper()

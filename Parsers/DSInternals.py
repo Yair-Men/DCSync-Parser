@@ -5,11 +5,18 @@ import re
 BLANK_LM = "aad3b435b51404eeaad3b435b51404ee"
 BLANK_NTLM = "31d6cfe0d16ae931b73c59d7e0c089c0"
 
-def Parse(input_file_raw_string:str, output_model:str = "hashcat", include_history = True) -> str:
+
+def Parse(input_file_raw_string:str, include_history:bool, output_model:str = "hashcat") -> str:
+    """
+    :param input_file_raw_string: the input file to parse as a raw string
+    :param include_history: if True, include the NT and LM history
+    :param output_model: either hashcat or John (Not supported yet)
+    :return: string ready to be written to file in hashcat format
+    """
 
     output_file = ""
 
-    # Each user starts with 'DistinguishedName' and (at least)2 newlines delimtes between each user  
+    # Each user starts with 'DistinguishedName' and (at least) 2 LF delimtes between each user  
     all_objects:list[str] = re.findall(r"(DistinguishedName:.*?)\n{2,}", input_file_raw_string, re.DOTALL)
 
     for obj in all_objects:
@@ -19,7 +26,6 @@ def Parse(input_file_raw_string:str, output_model:str = "hashcat", include_histo
         
         output_format = f"{domain}/{san}:{rid}:{lm}:{nt}:::"
         output_file += f"{output_format}\n"
-        #print(output_format)
         
         if include_history:
             lm_history_lst, nt_history_lst = _Get_LM_and_NT_History(obj)
@@ -40,7 +46,6 @@ def Parse(input_file_raw_string:str, output_model:str = "hashcat", include_histo
 
                 output_format = f"{domain}/{san}_history{i}:{rid}:{lm}:{nt}:::"
                 output_file += f"{output_format}\n"
-                # print(output_format)
 
     return output_file
 
@@ -75,6 +80,11 @@ def __Get_user_rid(user_string:str) -> str:
 
 # Get the NTLM and LM hash, or die trying (Nahh just fill with Null)
 def __Get_NT_and_LM(user_string) -> list[str|None, str|None]:
+    """
+    Extract the NT and LM hash of an object (user/computer)
+    replace with blank NT/LM if the object has no hash
+    """
+
     lm = re.search(r"LMHash:\s*([0-9a-f]{32})\n", user_string)
     nt = re.search(r"NTHash:\s*([0-9a-f]{32})\n", user_string)
 
@@ -85,8 +95,13 @@ def __Get_NT_and_LM(user_string) -> list[str|None, str|None]:
     return lm, nt
 
 
-def _Get_LM_and_NT_History(user_string)->list[str|None, str|None]:
-
+def _Get_LM_and_NT_History(user_string)->list[ list[str]|None, list[str]|None ]:
+    """
+    Extract NT/LM history of an object(user/computer).
+    
+    :return: A list of lists (First list is LM, second list is NT)
+    """
+    
     nt_history = re.findall(r"(NTHashHistory:.*)(LMHashHistory:?)", user_string, re.DOTALL)
     lm_history = re.findall(r"(LMHashHistory:.*)(SupplementalCredentials:?)", user_string, re.DOTALL)
     
