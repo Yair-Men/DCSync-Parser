@@ -4,9 +4,14 @@ import argparse
 from argparse import RawTextHelpFormatter
 import pathlib
 
-from Parsers import DSInternals, mimikatz, mimikatz_csv
 
-def main():
+print("Running arg_handler.py")
+
+
+def __create_args()->argparse.ArgumentParser:
+    """
+    Create the arg parser and return an ArgumentParser instance to be parsed.
+    """
     
     description = """
     Parsing DCSync from various tools to a HASHCAT format
@@ -18,10 +23,9 @@ def main():
         description = description
     )
 
-    # parser.add_argument("-if", "--input-file", type=argparse.FileType(mode="r", encoding="utf-16-le"), required=True, help="Input file to parse")
-    parser.add_argument("-if", "--input-file", type=str, required=True, help="Input file to parse")
-    parser.add_argument("-of", "--output-file", type=str, required=True, help="Output file")
-    parser.add_argument("-nh", "--no-history", type=bool, nargs='?', const=True, default=False, help="Don't include NT/LM history (Default: False)")
+    parser.add_argument("-if", "--input_file", type=str, required=True, help="Input file to parse")
+    parser.add_argument("-of", "--output_file", type=str, required=True, help="Output file")
+    parser.add_argument("-nh", "--no_history", type=bool, nargs='?', const=True, default=False, help="Don't include NT/LM history (Default: False)")
 
     # Choose one from list of options
     parser.add_argument("-p", "--parser", type=str, choices=["d", "m", "mc", "i"], required=True, help="Input file format (d - DSInternals, m - mimikatz, mc - mimikatz CSV, i - impacket)")
@@ -30,13 +34,24 @@ def main():
     #TODO: Add support for removing objects where the NTLM and LM hashes are blank (Also in history)
     #parser.add_argument("-rb", "--remove-blanks", type=bool, nargs='?', const=True, default=False, help="Don't include objects where both  NTLM and LM hashes are blank (Default: False)")
 
+    return parser
 
-    args = parser.parse_args()
+# args = None so we can pass arg object from __init__.py when consumed as package in a different script 
+def main(is_cli:bool = False, args:argparse.Namespace = None):
+
+    
+    args = __create_args().parse_args() if args is None else args
+
+    # Just a workaround so we can consume this as a moudle, a cli script and import in a another script
+    if is_cli:
+        from Parsers import DSInternals, mimikatz, mimikatz_csv
+    else:
+        from dcsyncparser.Parsers import DSInternals, mimikatz, mimikatz_csv
+
     
     # Negate the condition so it will be easier to work with
     include_history = not args.no_history
 
-    
     raw_string_data = None
 
     # Try few encodings for the input file, if all failed return with the error as string
@@ -74,6 +89,4 @@ def main():
 
     with open(args.output_file, "w") as output_file:
         output_file.write(results)
-
-if __name__ == '__main__':
-    main()
+    

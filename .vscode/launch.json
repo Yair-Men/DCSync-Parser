@@ -1,0 +1,29 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Module",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "dcsyncparser"
+        },
+        {
+            "name": "Python Debugger: Test with args",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",
+            "console": "integratedTerminal",
+            "args": [
+                "-if",
+                "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}mimikatz${/}mimikatz.txt",
+                "-p",
+                "m",
+                "-of",
+                "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt"
+            ]
+        }
+    ]
+}
