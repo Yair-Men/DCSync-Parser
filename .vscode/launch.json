@@ -5,13 +5,21 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Module",
+            "name": "CLI Module",
             "type": "debugpy",
             "request": "launch",
-            "module": "dcsyncparser"
+            "module": "dcsyncparser",
+            "args": [
+                "-if",
+                "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}mimikatz${/}mimikatz.txt",
+                "-p",
+                "m",
+                "-of",
+                "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt"
+            ]
         },
         {
-            "name": "Python Debugger: Test with args",
+            "name": "CLI",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",

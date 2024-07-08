@@ -31,9 +31,6 @@ def __create_args()->argparse.ArgumentParser:
     parser.add_argument("-p", "--parser", type=str, choices=["d", "m", "mc", "i"], required=True, help="Input file format (d - DSInternals, m - mimikatz, mc - mimikatz CSV, i - impacket)")
 
     
-    #TODO: Add support for removing objects where the NTLM and LM hashes are blank (Also in history)
-    #parser.add_argument("-rb", "--remove-blanks", type=bool, nargs='?', const=True, default=False, help="Don't include objects where both  NTLM and LM hashes are blank (Default: False)")
-
     return parser
 
 # args = None so we can pass arg object from __init__.py when consumed as package in a different script 
@@ -72,19 +69,22 @@ def main(is_cli:bool = False, args:argparse.Namespace = None):
     elif args.parser == "mc":
         results = mimikatz_csv.Parse(input_file_raw_string=raw_string_data, include_history=include_history)
     elif args.parser == "i":
+        #TODO: implement
+        exit("Not implemented yet")
+    elif args.parser == "nxc": # NetExec
+        #TODO: implement and add support in args and help menu
         exit("Not implemented yet")
 
 
-    #TODO: Maybe change this to a random file so Maor can consume this non-interactive
-    # Finally, write the results to a file.
-    # Check if the file exists, if it does - ask the user if he wants to overwrite its content.
-    if(pathlib.Path(args.output_file).is_file()):
-        while True:
-            answer = input("[!] File already exists. overwrite? [Y/N]").upper()
-            if answer == "Y":
-                break
-            elif answer == "N":
-                exit()
+    # Check if the file exists, if it does - ask the user if he wants to overwrite its content (Only when running from CLI).
+    if is_cli:
+        if(pathlib.Path(args.output_file).is_file()):
+            while True:
+                answer = input("[!] File already exists. overwrite? [Y/N]").upper()
+                if answer == "Y":
+                    break
+                elif answer == "N":
+                    exit()
 
 
     with open(args.output_file, "w") as output_file:
