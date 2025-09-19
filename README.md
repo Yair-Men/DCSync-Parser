@@ -1,20 +1,12 @@
 # Parsing DCSync output from various sources
 
-## Consume as a module from another script
-```python
-import dcsyncparser
-results = dcsyncparser.run(input_file=r'PATH\input_file.txt', output_file=r'PATH\output_parsed_file.txt', parser='m')
-```
-
-
-## Consume as a standalone script from CLI
+## Parse mimikatz output
 ```PowerShell
 python .\dcsyncparser\main.py -p m -if ".\dcsyncparser\tests\NoamLab_Dumps\mimikatz\mimikatz.txt" -of ".\dcsyncparser\tests\parsed.txt"
 ```
 
 
-## Consume as a python module from CLI
+## Parse DSInternals output
 ```PowerShell
-python -m dcsyncparser -p m -if ".\dcsyncparser\tests\NoamLab_Dumps\mimikatz\mimikatz.txt" -of ".\dcsyncparser\tests\parsed.txt"
+python -m dcsyncparser -p d -if ".\dcsyncparser\tests\NoamLab_Dumps\mimikatz\mimikatz.txt" -of ".\dcsyncparser\tests\parsed.txt"
 ```
-
