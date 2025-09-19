@@ -1,37 +1,72 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "CLI Module",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "dcsyncparser",
-            "args": [
-                "-if",
-                "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}mimikatz${/}mimikatz.txt",
-                "-p",
-                "m",
-                "-of",
-                "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt"
-            ]
-        },
-        {
-            "name": "CLI",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",
-            "console": "integratedTerminal",
-            "args": [
-                "-if",
-                "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}mimikatz${/}mimikatz.txt",
-                "-p",
-                "m",
-                "-of",
-                "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt"
-            ]
-        }
-    ]
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "NXC",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",
+      "console": "integratedTerminal",
+      "args": [
+        "-if",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}netexec${/}netexec.txt",
+        "-p",
+        "nx",
+        "-of",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt"
+      ]
+    },
+    {
+      "name": "Impacket",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",
+      "console": "integratedTerminal",
+      "args": [
+        "-if",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}impacket${/}secretsdump.ntds",
+        "-p",
+        "i",
+        "-of",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt"
+      ]
+    },
+    {
+      "name": "NTDS w/ SYSTEM",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",
+      "console": "integratedTerminal",
+      "args": [
+        "-if",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}registry${/}ntds.dit",
+        "-p",
+        "ntds",
+        "-of",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt",
+        "-k",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}registry${/}SYSTEM"
+      ]
+    },
+    {
+      "name": "NTDS w/ bootkey",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}${/}dcsyncparser${/}main.py",
+      "console": "integratedTerminal",
+      "args": [
+        "-if",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}NoamLab_Dumps${/}registry${/}ntds.dit",
+        "-p",
+        "ntds",
+        "-of",
+        "${workspaceFolder}${/}dcsyncparser${/}tests${/}done.txt",
+        "-k",
+        "0xefce5b0a6d1bf93e7c80292e7b959e60"
+      ]
+    }
+  ]
 }
